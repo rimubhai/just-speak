@@ -12,8 +12,8 @@
 
 <p align="center">
   <a href="https://github.com/rimubhai/just-speak/actions/workflows/ci.yml"><img src="https://github.com/rimubhai/just-speak/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/rimubhai/just-speak/releases/latest"><img src="https://img.shields.io/github/v/release/rimubhai/just-speak?color=10b981" alt="Latest Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-black.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/binary-1.6%20MB-10b981.svg" alt="1.6 MB binary">
   <img src="https://img.shields.io/badge/languages-75%2B-3b82f6.svg" alt="75+ languages">
 </p>
 
@@ -30,39 +30,69 @@
 
 ---
 
-## Platform Support
+## Download
 
-| Platform | Status | Default Shortcut |
-|---|---|---|
-| **macOS** (13+, Apple Silicon & Intel) | Full menu bar app (`Just Speak.app`), no Dock icon | `Control + Option` |
-| **Windows** (10 / 11, 64-bit) | Full system tray app, no console window, WebView2 panel | `Ctrl + Alt` |
-| **Linux** | XDG config/data paths + CLI diagnostics (`--transcribe`, `--test-mic`, `--test-hotkey`). Tray/hotkey daemon planned. | `Ctrl + Alt` |
+Grab the latest prebuilt release for **macOS**, **Windows**, or **Linux** from [GitHub Releases](https://github.com/rimubhai/just-speak/releases/latest).
+
+| Platform | Asset | Status | Default Shortcut |
+|---|---|---|---|
+| **macOS** (13+, Apple Silicon & Intel) | `Just-Speak-macOS.zip` | Full menu bar app (`Just Speak.app`), no Dock icon | `Control + Option` |
+| **Windows** (10 / 11, 64-bit) | `just-speak-windows.exe` | Full system tray app, no console window, WebView2 panel | `Ctrl + Alt` |
+| **Linux** (x86_64) | `just-speak-linux` | XDG config/data paths + CLI (`--transcribe`, `--test-mic`, `--test-hotkey`). Tray/hotkey daemon planned. | `Ctrl + Alt` |
 
 ---
 
-## Quick Start (macOS)
+## Quick Start
 
-```sh
-git clone https://github.com/rimubhai/just-speak.git
-cd just-speak
-sh scripts/bundle_macos.sh
-open "target/installer/Just Speak.app"
-```
+### macOS
 
-Then open **System Settings → Privacy & Security** and enable:
-1. **Microphone** — to capture your voice.
-2. **Accessibility** — to detect global shortcuts and type into other apps.
+1. Download `Just-Speak-macOS.zip` from [Releases](https://github.com/rimubhai/just-speak/releases/latest), unzip it, and move `Just Speak.app` to `/Applications` (or build locally with `sh scripts/bundle_macos.sh`).
+2. Launch `Just Speak.app`.
+3. Open **System Settings → Privacy & Security** and enable:
+   - **Microphone** — to capture your voice.
+   - **Accessibility** — to detect global shortcuts and type into other apps.
 
-> **Tip:** Right-click the menu bar waveform icon to quickly toggle between **Hold-to-Talk** and **Tap-to-Toggle**, open **Settings**, or quit.
-> If you rebuild `Just Speak.app` with ad-hoc signing, toggle **Just Speak** off and back on in **Accessibility** so macOS trusts the new binary hash.
+> **Tip:** Right-click the menu bar waveform icon to toggle between **Hold-to-Talk** and **Tap-to-Toggle**, open **Settings**, or quit. If you rebuild `Just Speak.app` with ad-hoc signing, toggle **Just Speak** off and back on in **Accessibility**.
+
+### Windows
+
+1. Download `just-speak-windows.exe` from [Releases](https://github.com/rimubhai/just-speak/releases/latest) (Windows 10/11 64-bit with Edge WebView2).
+2. Run `just-speak-windows.exe` — it appears in the system tray near the clock with no console window.
+3. Press `Ctrl + Alt` in any text field to dictate (or right-click the tray icon for Settings and Quit).
+
+### Linux
+
+1. Download `just-speak-linux` from [Releases](https://github.com/rimubhai/just-speak/releases/latest) (requires ALSA: `libasound2` on Debian/Ubuntu).
+2. Make it executable and install to `~/.local/bin`:
+   ```sh
+   chmod +x just-speak-linux
+   mkdir -p ~/.local/bin
+   mv just-speak-linux ~/.local/bin/just-speak
+   just-speak --help
+   ```
+   Or from source with the desktop autostart entry:
+   ```sh
+   cargo build --release
+   sh scripts/install_linux.sh
+   ```
+3. Run diagnostics or transcribe audio directly:
+   ```sh
+   just-speak --test-mic
+   just-speak --test-hotkey
+   just-speak --transcribe audio.wav en   # or bn, en+bn
+   ```
+   *(Native Linux GUI tray/hotkey/paste daemon integration is planned as a follow-up.)*
 
 ---
 
 ## Build from Source
 
-Requires [Rust](https://rustup.rs) (edition 2024).
+Requires [Rust](https://rustup.rs) (edition 2024). On Linux, also install `libasound2-dev pkg-config`.
 
 ```sh
+git clone https://github.com/rimubhai/just-speak.git
+cd just-speak
+
 # Check, lint, and run offline unit tests
 cargo check --all-targets
 cargo clippy --all-targets -- -D warnings
@@ -76,6 +106,9 @@ sh scripts/bundle_macos.sh
 
 # Windows installer (cross-compile with mingw-w64 & makensis)
 sh installer/windows/build.sh
+
+# Linux install (.desktop entry + ~/.local/bin/just-speak)
+sh scripts/install_linux.sh
 ```
 
 ---
