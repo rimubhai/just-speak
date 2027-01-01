@@ -62,19 +62,16 @@ Grab the latest prebuilt release for **macOS**, **Windows**, or **Linux** from [
 
 ### Linux
 
-1. Download `just-speak-linux` from [Releases](https://github.com/rimubhai/just-speak/releases/latest) (requires ALSA: `libasound2` on Debian/Ubuntu).
-2. Make it executable and install to `~/.local/bin`:
+1. Install the ALSA runtime library for your distro (see below).
+2. Download `just-speak-linux` from [Releases](https://github.com/rimubhai/just-speak/releases/latest) and install it:
    ```sh
-   chmod +x just-speak-linux
    mkdir -p ~/.local/bin
-   mv just-speak-linux ~/.local/bin/just-speak
+   curl -L -o ~/.local/bin/just-speak \
+     https://github.com/rimubhai/just-speak/releases/download/v0.7.0/just-speak-linux
+   chmod +x ~/.local/bin/just-speak
    just-speak --help
    ```
-   Or from source with the desktop autostart entry:
-   ```sh
-   cargo build --release
-   sh scripts/install_linux.sh
-   ```
+   *(Make sure `~/.local/bin` is in your `$PATH`.)*
 3. Run diagnostics or transcribe audio directly:
    ```sh
    just-speak --test-mic
@@ -82,6 +79,24 @@ Grab the latest prebuilt release for **macOS**, **Windows**, or **Linux** from [
    just-speak --transcribe audio.wav en   # or bn, en+bn
    ```
    *(Native Linux GUI tray/hotkey/paste daemon integration is planned as a follow-up.)*
+
+### Install on Different Linux Distros
+
+| Distro | Runtime dep (prebuilt binary) | Build deps (from source) |
+|---|---|---|
+| **Ubuntu / Debian / Mint / Pop!_OS** | `sudo apt update && sudo apt install -y libasound2` | `sudo apt install -y libasound2-dev pkg-config` |
+| **Fedora / RHEL / Nobara** | `sudo dnf install -y alsa-lib` | `sudo dnf install -y alsa-lib-devel pkgconf-pkg-config` |
+| **Arch / Manjaro / EndeavourOS** | `sudo pacman -S --needed alsa-lib` | `sudo pacman -S --needed alsa-lib pkgconf` |
+| **openSUSE (Tumbleweed / Leap)** | `sudo zypper install -y libasound2` | `sudo zypper install -y alsa-devel pkg-config` |
+| **Alpine Linux** | `sudo apk add alsa-lib` | `sudo apk add alsa-lib-dev pkgconfig` |
+
+> **Tip (Ubuntu 24.04+):** If `libasound2` is unavailable, install `libasound2t64` instead (`sudo apt install -y libasound2t64`).
+
+To install from source with the `.desktop` autostart entry on any distro:
+```sh
+cargo build --release
+sh scripts/install_linux.sh
+```
 
 ---
 
