@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="black" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26282a"/><stop offset=".5" stop-color="#0c0d0e"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy="1.05" r=".6"><stop offset="0" stop-color="#aab4bd" stop-opacity=".42"/><stop offset="1" stop-color="#aab4bd" stop-opacity="0"/></radialGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".45" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient>
+<clipPath id="shape"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+</defs>
+<g clip-path="url(#shape)">
+<path fill="url(#black)" d="M100 100H924V924H100Z"/>
+<path fill="url(#glow)" d="M100 100H924V924H100Z"/>
+<path fill="url(#gloss)" d="M100 100H924V400Q512 560 100 400Z"/>
+</g>
+<rect x="105" y="105" width="814" height="814" rx="181" fill="none" stroke="url(#edge)" stroke-width="10"/>
+<g fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round">
+<path d="M270 330H610"/><path d="M530 330V730"/><path d="M530 440L320 560L530 700"/>
+<path d="M664 470Q700 530 664 590" stroke-width="46"/><path d="M738 410Q806 530 738 650" stroke-width="46"/></g></svg>

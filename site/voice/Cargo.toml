@@ -1,0 +1,22 @@
+# Bolo's hearing for the page: the same engine as in the app, as WebAssembly.
+[package]
+name = "voice"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tinyasr = { path = "../../tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

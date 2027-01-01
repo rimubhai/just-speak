@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{position:relative;overflow:hidden;font-family:"Anek Bangla","Helvetica Neue","Kohinoor Devanagari","Hiragino Sans",sans-serif;color:var(--ink);background:var(--bg)}
+.green{--bg:linear-gradient(170deg,#11a87e,#07805f 48%,#045440);--ink:#fff;--soft:#d3f3e6;--mark:#fff;--word:#fff;--key:#fff;--keyink:#06382b;--edge:#a9d8c6}
+.light{--bg:linear-gradient(170deg,#fbfdfb,#eff8f3 50%,#dcf0e6);--ink:#06281f;--soft:#3d6257;--mark:url(#g);--word:#067a5c;--key:#fff;--keyink:#06382b;--edge:#b5d3c6}
+.feed{width:1080px;height:1350px}.wide{width:1200px;height:630px}
+#art{position:absolute;inset:0;width:100%;height:100%}
+.at{position:absolute;white-space:nowrap}
+.name{font-weight:700;letter-spacing:-.03em;line-height:1}
+.year{font-weight:600;line-height:1}
+h1{font-weight:700;letter-spacing:-.03em;word-spacing:.09em;line-height:.96}
+.sub{font-weight:500;color:var(--soft);line-height:1.1;letter-spacing:-.01em}
+.row{display:flex;align-items:stretch}
+.keys{display:flex}
+.key{background:var(--key);color:var(--keyink);display:flex;flex-direction:column;justify-content:space-between;font-weight:600;line-height:1}
+.key b{font:500 1.35em/1 -apple-system,sans-serif;text-align:right}
+.bubble{flex:1;background:#121214;color:#fff;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:500;line-height:1}
+.bubble span{padding-top:.14em}
+.bars{display:flex;align-items:center}.bars i{background:#34d399;border-radius:9px}
+.foot{display:flex;justify-content:space-between;font-weight:500;color:var(--soft);line-height:1}
+.feed .name{left:72px;top:66px;font-size:76px}.feed .year{right:72px;top:80px;font-size:36px}
+.feed h1{left:68px;top:752px;font-size:124px}
+.feed .sub{left:72px;top:1010px;font-size:46px}
+.feed .row{left:72px;right:72px;top:1100px;height:112px;gap:22px}
+.feed .keys{gap:12px}.feed .key{width:118px;border-radius:20px;padding:16px 16px 13px;font-size:23px;box-shadow:0 5px 0 var(--edge),0 12px 24px #0225}
+.feed .bubble{font-size:46px;gap:24px;box-shadow:0 12px 30px #0226}.feed .bars{gap:7px}.feed .bars i{width:7px}
+.feed .foot{left:72px;right:72px;bottom:58px;font-size:30px}
+.wide .name{left:60px;top:46px;font-size:56px}.wide .year{right:60px;top:56px;font-size:27px}
+.wide h1{left:57px;top:138px;font-size:86px}
+.wide .sub{left:60px;top:408px;font-size:31px}
+.wide .row{left:60px;width:776px;top:484px;height:84px;gap:18px}
+.wide .keys{gap:10px}.wide .key{width:92px;border-radius:15px;padding:11px 12px 9px;font-size:18px;box-shadow:0 4px 0 var(--edge),0 9px 18px #0225}
+.wide .bubble{font-size:37px;gap:20px;box-shadow:0 9px 22px #0226}.wide .bars{gap:6px}.wide .bars i{width:6px}
+.wide .foot{right:60px;top:484px;height:84px;flex-direction:column;justify-content:center;gap:13px;text-align:right;font-size:24px}
+</style>
+<body><svg id="art"></svg>
+<div class="at name">Bolo</div><div class="at year">Our first tool of 2027</div>
+<h1 class="at" id="h"></h1>
+<div class="at sub">In 75 languages, on Mac and Windows</div>
+<div class="at row"><div class="keys"><div class="key"><b>⌃</b>control</div><div class="key"><b>⌥</b>option</div></div>
+<div class="bubble"><div class="bars" id="bars"></div><span>মুখে বলো লেখা হয়ে যাবে</span></div></div>
+<div class="at foot"><span>Runs on the TinyASR model</span><span>Types where your cursor is</span></div>
+<script>
+const [size,look]=(location.hash.slice(1)||'feed-green').split('-'),wide=size=='wide'
+document.body.className=size+' '+look
+h.innerHTML=wide?'Hold a key.<br>Speak.<br>It’s typed.':'Hold a key. Speak.<br>It’s typed.'
+bars.innerHTML=[.55,1,.75,.4].map(x=>`<i style="height:${x*(wide?34:46)}px"></i>`).join('')
+const W=wide?1200:1080,H=wide?630:1350
+const S=wide?{x:766,y:280,s:.56,r:[160,268],f:22,gap:30,top:104,bot:462,max:[98,106]}:{x:330,y:436,s:.8,r:[228,390,546],f:31,gap:43,top:150,bot:722,max:[142,140,132]}
+const words=[
+ ['বাংলা','English','हिन्दी','العربية','Español','日本語','Français','اردو','தமிழ்','한국어','Türkçe'],
+ ['Українська','ગુજરાતી','Deutsch','ไทย','Ελληνικά','Italiano','తెలుగు','简体中文','Português','فارسی','ქართული','Polski','ਪੰਜਾਬੀ','Русский','Tiếng Việt','עברית','മലയാളം','Svenska'],
+ ['Magyar','Հայերեն','Čeština','ಕನ್ನಡ','Română','मराठी','Suomi','ខ្មែរ','Dansk','සිංහල','Қазақша','አማርኛ','Nederlands','မြန်မာ','Български','ଓଡ଼ିଆ','Монгол','ລາວ','Hrvatski','Eesti','Íslenska','Shqip','Српски']]
+let out=`<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="760"><stop stop-color="#14b887"/><stop offset="1" stop-color="#067a5c"/></linearGradient></defs>
+<g transform="translate(${S.x} ${S.y}) scale(${S.s}) translate(-560 -530)" fill="none" stroke="${look=='green'?'#fff':'url(#g)'}" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"><path d="M270 330H610M530 330V730M530 440L320 560L530 700"/><path d="M664 470Q700 530 664 590M738 410Q806 530 738 650" stroke-width="46"/></g>`
+art.setAttribute('viewBox',`0 0 ${W} ${H}`);art.innerHTML=out
+document.fonts.ready.then(()=>{S.r.forEach((r,n)=>{const step=S.gap/r,half=Math.floor(.86/step);let i=0
+ // from the middle out, so the best-known names sit in the middle
+ for(let k=0;k<=half*2;k++){const j=k%2?(k+1)/2:-k/2,a=j*step,w=words[n][i];if(!w)break
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent=w
+  t.setAttribute('x',r);t.setAttribute('y',S.f*.34);t.setAttribute('font-size',S.f);t.setAttribute('font-weight',600)
+  t.setAttribute('fill',getComputedStyle(document.body).getPropertyValue('--word'));t.setAttribute('opacity',[1,.8,.58][n])
+  t.setAttribute('direction','ltr');art.append(t)
+  const l=t.getComputedTextLength();let q=1;if(l>S.max[n]){q=S.max[n]/l;t.setAttribute('font-size',S.f*q)}
+  const e=S.y+Math.sin(a)*(r+l*q),b=S.y+Math.sin(a)*r
+  if(Math.min(e,b)<S.top+S.f*.6||Math.max(e,b)>S.bot-S.f*.6){t.remove();continue}
+  t.setAttribute('transform',`translate(${S.x} ${S.y}) rotate(${a*180/Math.PI})`);i++}})})
+</script>

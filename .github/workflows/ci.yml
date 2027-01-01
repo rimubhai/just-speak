@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check
+        run: cargo check --all-targets
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Offline unit tests
+        run: cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::
+      - name: Release build & app bundle
+        run: sh scripts/bundle_macos.sh
+      - name: Upload macOS app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: just-speak-macos
+          path: target/installer/Just Speak.app
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check
+        run: cargo check --all-targets
+      - name: Offline unit tests
+        run: cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::
+      - name: Release build
+        run: cargo build --release
+      - name: Upload Windows binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: just-speak-windows
+          path: target/release/just-speak.exe
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install audio dependencies
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check
+        run: cargo check --all-targets
+      - name: Offline unit tests
+        run: cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::
+      - name: Release build
+        run: cargo build --release
+      - name: Upload Linux binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: just-speak-linux
+          path: target/release/just-speak

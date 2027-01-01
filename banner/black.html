@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{position:relative;overflow:hidden;background:#111213;color:#fff;font-family:"Anek Bangla",sans-serif}
+.feed{width:1080px;height:1350px;--u:1}.wide{width:1200px;height:630px;--u:.66}
+.back{position:absolute}
+.feed .back{width:1500px;left:-330px;top:130px}.wide .back{width:1300px;left:-60px;top:-330px}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ border:calc(3px*var(--u)) solid #5c5f61;border-radius:calc(100px*var(--u));
+ background:radial-gradient(75% 65% at 0 0,#4b4e50,#2b2d2f 75%,#27292b);box-shadow:0 30px 80px #0006}
+.feed .card{width:820px;height:860px}.wide .card{width:800px;height:436px}
+.bars{display:flex;align-items:center;gap:calc(9px*var(--u));height:calc(64px*var(--u))}
+.bars i{width:calc(9px*var(--u));border-radius:9px;background:linear-gradient(#34d399,#14b887)}
+h1{font-weight:700;font-size:calc(92px*var(--u));line-height:1.02;letter-spacing:-.025em;word-spacing:.07em;margin-top:calc(38px*var(--u))}
+p{font-weight:400;font-size:calc(43px*var(--u));line-height:1.22;color:#e4e6e7;margin-top:calc(26px*var(--u))}
+.wide p br{display:none}.wide p{width:480px;text-wrap:balance}
+.hold{display:flex;align-items:center;gap:calc(26px*var(--u));margin-top:calc(46px*var(--u));height:calc(76px*var(--u));padding:0 calc(9px*var(--u)) 0 calc(32px*var(--u));
+ border-radius:calc(22px*var(--u));background:radial-gradient(90% 160% at 45% 0,#7b7f81,#4a4d4f 75%);font-weight:600;font-size:calc(34px*var(--u));line-height:1}
+.hold span{padding-top:.1em}
+.hold div{width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:calc(15px*var(--u));background:#fff;display:grid;place-items:center}
+.hold svg{width:66%}
+.at{position:absolute;font-weight:500;line-height:1;color:#a6a9ab;white-space:nowrap}
+.at.name{color:#fff;font-weight:700;letter-spacing:-.02em}
+.feed .at{font-size:33px}.feed .at.name{font-size:52px}
+.wide .at{font-size:23px}.wide .at.name{font-size:36px}
+.l{left:var(--m)}.r{right:var(--m)}.feed{--m:72px}.wide{--m:48px}
+.feed .t{top:84px}.feed .name{top:72px}.feed .b{bottom:76px}
+.wide .t{top:42px}.wide .name{top:34px}.wide .b{bottom:38px}
+</style>
+<body>
+<svg class="back" viewBox="240 300 560 460"><g fill="none" stroke="#1e2021" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"><path d="M270 330H610M530 330V730M530 440L320 560L530 700"/><path d="M664 470Q700 530 664 590M738 410Q806 530 738 650" stroke-width="46"/></g></svg>
+<div class="at name l">Bolo</div><div class="at t r">Our first tool of 2027</div>
+<div class="card">
+<div class="bars"><i style="height:55%"></i><i style="height:100%"></i><i style="height:75%"></i><i style="height:40%"></i></div>
+<h1>Hold a key. Speak.<br>It’s typed.</h1>
+<p>Bolo writes what you say, <br>right where your cursor is, <br>in 75 languages.</p>
+<div class="hold"><span>control + option</span><div><svg viewBox="240 290 570 480"><g fill="none" stroke="#0a9a74" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"><path d="M270 330H610M530 330V730M530 440L320 560L530 700"/><path d="M664 470Q700 530 664 590M738 410Q806 530 738 650" stroke-width="50"/></g></svg></div></div>
+</div>
+<div class="at b l">Runs on TinyASR</div><div class="at b r">Mac and Windows</div>
+<script>document.body.className=location.hash=='#wide'?'wide':'feed'</script>

@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{position:relative;width:1270px;height:760px;overflow:hidden;background:#111213;color:#fff;font-family:"Anek Bangla",sans-serif}
+.back{position:absolute;width:1500px;left:-90px;top:-330px}
+section{display:none;position:absolute;inset:0}
+h1{font-weight:700;font-size:76px;line-height:1.02;letter-spacing:-.025em;word-spacing:.05em}
+p{font-size:32px;line-height:1.28;color:#d5d8d9;margin-top:24px;text-wrap:balance}
+.bars{display:flex;align-items:center;gap:7px;height:52px}
+.bars i{width:7px;border-radius:9px;background:linear-gradient(#34d399,#14b887)}
+.bars i:nth-child(1){height:55%}.bars i:nth-child(2){height:100%}.bars i:nth-child(3){height:75%}.bars i:nth-child(4){height:40%}
+.card{border:2px solid #5c5f61;background:radial-gradient(75% 65% at 0 0,#4b4e50,#2b2d2f 75%,#27292b);box-shadow:0 30px 80px #0006}
+#s1 .card{position:absolute;left:175px;top:90px;width:920px;height:580px;border-radius:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#s1 h1{font-size:88px;margin-top:26px}#s1 p{font-size:36px;width:640px}
+.keys{display:flex;align-items:center;gap:14px;margin-top:34px;font-weight:600;font-size:28px}
+.keys b{font-weight:600;line-height:1;padding:17px 24px 13px;border-radius:15px;background:radial-gradient(90% 160% at 45% 0,#7b7f81,#4a4d4f 75%)}
+.side .text{position:absolute;left:84px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center}
+.side img{position:absolute;right:92px;top:62px;height:636px;border-radius:26px;outline:2px solid #3c3f41;box-shadow:0 30px 80px #000a}
+#s4 .text{position:absolute;left:0;right:0;top:52px;text-align:center}#s4 h1{font-size:62px}#s4 p{margin-top:10px;font-size:29px}
+#s4 img{position:absolute;left:215px;top:200px;width:840px;border-radius:22px;outline:2px solid #3c3f41;box-shadow:0 30px 80px #000a}
+#s5 h1{position:absolute;left:84px;top:78px}
+.grid{position:absolute;left:84px;right:84px;top:200px;bottom:78px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid div{border-radius:36px;padding:34px 38px;display:flex;flex-direction:column;justify-content:center}
+.grid b{font-size:42px;line-height:1.1;font-weight:700;letter-spacing:-.015em}.grid span{font-size:27px;line-height:1.28;color:#d5d8d9;margin-top:10px}
+.g{color:#34d399}
+</style>
+<body>
+<svg class="back" viewBox="240 300 560 460"><g fill="none" stroke="#1a1c1d" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"><path d="M270 330H610M530 330V730M530 440L320 560L530 700"/><path d="M664 470Q700 530 664 590M738 410Q806 530 738 650" stroke-width="46"/></g></svg>
+<section id="s1"><div class="card"><div class="bars"><i></i><i></i><i></i><i></i></div><h1>Press. Speak.<br>It’s typed.</h1><p>Bolo writes what you say, right where your cursor is.</p><div class="keys"><b>control</b><b>option</b></div></div></section>
+<section id="s2" class="side"><div class="text"><h1>Two languages? Just speak.</h1><p>Tick the ones you speak. Bolo moves between them when you pause.</p></div><img src="../../site/public/img/history.webp"></section>
+<section id="s3" class="side"><div class="text"><h1>78 languages and scripts.</h1><p>Download only what you need, 30 to 40 MB each. After that, it works offline.</p></div><img src="../../site/public/img/languages.webp"></section>
+<section id="s4"><div class="text"><h1>Everything you said, in one place.</h1><p>Copy it, edit it, or keep it as a note.</p></div><img src="../../site/public/img/large.webp"></section>
+<section id="s5"><h1>Your voice stays with <span class="g">you.</span></h1><div class="grid">
+<div class="card"><b>On your computer</b><span>No account and no cloud. The sound is never saved.</span></div>
+<div class="card"><b>Not in passwords</b><span>Bolo does not listen while you type one.</span></div>
+<div class="card"><b>2 MB download</b><span>For Mac and Windows. Languages come when you choose them.</span></div>
+<div class="card"><b>Free and open source</b><span>MIT licensed, with all the code on GitHub.</span></div></div></section>
+<script>document.getElementById('s'+(location.hash.slice(1)||1)).style.display='block'</script>

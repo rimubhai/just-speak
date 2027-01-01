@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;1,400&family=Anek+Bangla:wght@500;600&family=Anek+Devanagari:wght@600&display=block" rel="stylesheet">
+<style>
+:root{--dark:#00362e;--mint:#c3ebc3;--sage:#8fb597;--sand:#c7beb8}
+*{margin:0;box-sizing:border-box}
+body{background:var(--dark);overflow:hidden;font-family:Archivo,"Anek Bangla","Anek Devanagari","Hiragino Sans",sans-serif;color:var(--mint);position:relative}
+body.feed{width:1080px;height:1350px} body.wide{width:1200px;height:630px}
+svg.folders{position:absolute;inset:0;width:100%;height:100%}
+.folders text{font-weight:600;text-anchor:end}
+.at{position:absolute}
+.name{font-weight:400;letter-spacing:-.045em;line-height:.8;white-space:nowrap}
+.how{text-align:right;color:#fff;font-weight:600;line-height:1.22;text-transform:uppercase}
+.demo{display:flex;align-items:center;white-space:nowrap}
+.key{border:2px solid var(--mint);border-bottom-width:7px;border-radius:.6em;display:flex;flex-direction:column;justify-content:space-between;font-weight:500}
+.key b{font-weight:500;text-align:right;font-family:"SF Pro Text",-apple-system,sans-serif;line-height:1}
+.wave{display:flex;align-items:center}
+.wave i{background:var(--sage);border-radius:9px}
+.typed{font-family:"Anek Bangla";font-weight:500;color:#fff;display:flex;align-items:center;line-height:1.2}
+.typed i{background:var(--mint);margin-left:.16em;width:4px;height:1.1em}
+.foot{display:flex;justify-content:space-between;font-weight:600}
+/* feed */
+.feed .mark{left:92px;top:572px;width:130px}
+.feed .how{right:92px;top:574px;font-size:32px}
+.feed .name{left:66px;top:782px;font-size:300px}
+.feed .demo{left:92px;right:92px;top:1072px;justify-content:space-between}
+.feed .key{width:124px;height:104px;padding:13px 14px 11px;font-size:20px}.feed .key b{font-size:26px}
+.feed .keys{display:flex;gap:12px}
+.feed .wave{gap:7px}.feed .wave i{width:7px}
+.feed .typed{font-size:46px}
+.feed .foot{left:92px;right:92px;bottom:76px;font-size:25px}
+/* wide */
+.wide .mark{left:64px;top:300px;width:81px}
+.wide .how{right:64px;top:300px;font-size:23px}
+.wide .name{left:47px;top:428px;font-size:196px}
+.wide .demo{right:64px;top:444px;gap:26px}
+.wide .key{width:88px;height:74px;padding:9px 10px 8px;font-size:14px;border-bottom-width:5px}.wide .key b{font-size:19px}
+.wide .keys{display:flex;gap:9px}
+.wide .wave{gap:5px}.wide .wave i{width:5px}
+.wide .typed{font-size:33px}
+.wide .foot{right:64px;left:473px;bottom:42px;font-size:18px}
+</style>
+<body>
+<svg class="folders" id="f"></svg>
+<svg class="at mark" viewBox="2 5 32 26"><g fill="none" stroke="#c3ebc3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7H22"/><path d="M17.5 7V29"/><path d="M17.5 13L6 19.5L17.5 27"/><path d="M24.5 14Q27 18 24.5 22" stroke-width="2.6"/><path d="M29 10.5Q33.6 18 29 25.5" stroke-width="2.6"/></g></svg>
+<div class="at how">Hold the key<br>Speak<br>It’s typed</div>
+<div class="at name">Bo<em>lo</em></div>
+<div class="at demo"><div class="keys"><div class="key"><b>⌃</b>control</div><div class="key"><b>⌥</b>option</div></div><div class="wave" id="w"></div><div class="typed">মুখে বলো লেখা হয়ে যাবে<i></i></div></div>
+<div class="at foot"><span>( RUNS ON TINYASR )</span><span>( MAC + WINDOWS )</span></div>
+<script>
+const wide=location.hash=='#wide';document.body.className=wide?'wide':'feed'
+const W=wide?1200:1080,H=wide?630:1350
+const sand='#c7beb8',sage='#8fb597',dark='#00362e',mint='#c3ebc3'
+// tab from, tab to, top, body top, colour, label
+const F=wide?[[690,1030,36,84,sand,'日本語'],[380,770,80,126,sage,'हिन्दी'],[22,440,124,172,sand,'ENGLISH'],[430,810,172,218,sage,'বাংলা'],[22,440,214,262,dark,'75 LANGUAGES']]
+:[[620,1000,92,164,sand,'日本語'],[318,692,156,228,sage,'हिन्दी'],[22,398,222,296,sand,'ENGLISH'],[408,786,366,438,sage,'বাংলা'],[22,398,430,504,dark,'75 LANGUAGES']]
+const s=wide?.68:1,r=22*s,k=20*s
+const shape=([a,b,t,y])=>{const h=y-t,m=.32,n=.7
+return `M-40 ${H+40}V${y}H${a-k-r}Q${a-k} ${y} ${a-k*n} ${t+h*n}L${a-k*m} ${t+h*m}Q${a} ${t} ${a+r} ${t}H${b-r}Q${b} ${t} ${b+k*m} ${t+h*m}L${b+k*n} ${t+h*n}Q${b+k} ${y} ${b+k+r} ${y}H${W+40}V${H+40}Z`}
+f.setAttribute('viewBox',`0 0 ${W} ${H}`)
+f.innerHTML=`<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="-3" stdDeviation="5" flood-color="#00201b" flood-opacity=".38"/></filter>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .5 0 0 0 -.17"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>`+
+F.map(o=>{const [a,b,t,y,c,l]=o,d=c==dark,p=shape(o),e=y+36*s
+return `<path d="${p}" fill="${c}" filter="url(#sh)"/>`+(d?'':`<path d="${p}" filter="url(#paper)" opacity=".45"/><path d="M0 ${e}H${W}" stroke="#00362e" stroke-opacity=".28" stroke-width="1.5"/><path d="M0 ${e+1.5}H${W}" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>`)+
+`<text x="${b-22*s}" y="${t+48*s}" font-size="${27*s+(wide?1:0)}" fill="${d?mint:dark}">( ${l} )</text>`}).join('')
+w.innerHTML=[.25,.5,.85,.45,1,.65,.9,.4,.6,.25].map(h=>`<i style="height:${h*(wide?46:68)}px"></i>`).join('')
+</script>

@@ -1,0 +1,64 @@
+[package]
+name = "just-speak"
+version = "0.7.0"
+edition = "2024"
+description = "Just Speak: private, local voice-to-text menu bar and system tray app powered by TinyASR"
+license = "MIT"
+repository = "https://github.com/rimubhai/just-speak"
+publish = false
+
+[dependencies]
+# The microphone, on both systems. Apache-2.0.
+cpal = "0.18.2"
+# What comes down is unpacked and checked. MIT or Apache-2.0.
+flate2 = "1.1.11"
+sha2 = "0.11.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+# Speech to words. Apache-2.0; see tinyasr/FROM.md.
+tinyasr = { path = "tinyasr" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6.2"
+objc2 = "0.6.5"
+objc2-app-kit = "0.3.2"
+objc2-core-foundation = "0.3.2"
+objc2-core-graphics = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-web-kit = "0.3.2"
+
+[target.'cfg(windows)'.dependencies]
+# The page in the window, by the Edge that Windows has. MIT or Apache-2.0.
+raw-window-handle = "0.6"
+wry = "0.58.3"
+# Only to ask whether a password field has the keyboard. MIT or Apache.
+windows = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Accessibility"] }
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+lto = "thin"
+strip = true
+opt-level = 3
+codegen-units = 1
+panic = "abort"
+
+# The words have to come fast, also while building and testing.
+[profile.release.package.tinyasr]
+opt-level = 3
+
+[profile.dev.package.tinyasr]
+opt-level = 3

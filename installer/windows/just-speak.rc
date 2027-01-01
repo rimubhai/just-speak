@@ -1,0 +1,21 @@
+1 ICON "assets/just-speak.ico"
+2 ICON "assets/hearing.ico"
+1 VERSIONINFO
+FILEVERSION 0,7,0,0
+PRODUCTVERSION 0,7,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Just Speak"
+      VALUE "ProductName", "Just Speak"
+      VALUE "FileVersion", "0.7.0"
+      VALUE "ProductVersion", "0.7.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

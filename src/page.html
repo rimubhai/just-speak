@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Just Speak</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: #0a0a0a; --soft: #737373; --faint: #8f8f8f;
+  --back: #f5f5f5; --card: #fff; --box: #fff; --line: #e5e5e5; --fill: #0000000d; --press: #0000001a;
+  --main: #171717; --on: #fafafa; --ring: #0000001f; --tab: #fff; --bad: #c22f2f;
+  --shadow: 0 1px 2px #0000000d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #fafafa; --soft: #a1a1a1; --faint: #7d7d7d;
+    --back: #0a0a0a; --card: #141414; --box: #1c1c1c; --line: #ffffff17; --fill: #ffffff12; --press: #ffffff21;
+    --main: #fafafa; --on: #0a0a0a; --ring: #ffffff2e; --tab: #ffffff26; --bad: #ff8f8f;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font: 14px/1.45 -apple-system, "SF Pro Text", "Segoe UI Variable", "Segoe UI", "Kohinoor Bangla", "Nirmala UI", sans-serif;
+  color: var(--ink); background: var(--back); cursor: default;
+  -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 1px; }
+input:focus-visible, textarea:focus-visible, .text:focus-visible { outline: none; }
+[contenteditable], textarea, .text { -webkit-user-select: text; user-select: text; cursor: text; }
+[hidden] { display: none !important; }
+svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+main { height: 100%; position: relative; display: grid; grid-template-columns: minmax(300px, 1.15fr) minmax(380px, 1fr); }
+section { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 10px; flex: none; }
+.grow { flex: 1; min-width: 0; }
+.list { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.list::-webkit-scrollbar { width: 8px; }
+.list::-webkit-scrollbar-thumb { background: var(--press); border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* Left: kept for later */
+#left { margin: 8px 0 8px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+#left header { padding: 18px 20px 12px 24px; }
+body.mac #left header { padding-top: 40px; }
+h1 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line); color: var(--soft); white-space: nowrap; }
+.pill:hover { color: var(--ink); background: var(--fill); }
+.pill.main { color: var(--on); background: var(--main); border-color: transparent; }
+.pill.main:hover { opacity: .85; }
+#kept { padding: 0 14px 16px; }
+.note { position: relative; padding: 10px 10px 6px; border-radius: 11px; }
+.note:hover { background: var(--fill); }
+.note:focus-within { background: var(--box); box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+.note .text { font-size: 15px; line-height: 1.5; min-height: 1.5em; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.text:empty::before { content: attr(data-hint); color: var(--faint); }
+.tools { display: flex; align-items: center; gap: 2px; margin: 3px 0 0 -6px; color: var(--faint); font-size: 12px; }
+.tools button { width: 26px; height: 24px; display: grid; place-items: center; border-radius: 7px; }
+.tools button:hover { color: var(--ink); background: var(--press); }
+.tools svg { width: 14px; height: 14px; }
+.tools time { margin-left: 6px; }
+.empty { height: 100%; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; color: var(--soft); padding: 0 32px 40px; }
+.empty p + p { margin-top: 8px; }
+.empty b { color: var(--ink); font-weight: 600; font-size: 15px; }
+
+/* Right: what was said */
+#right { padding: 14px 18px 18px; position: relative; }
+#right header { padding: 0 2px 12px; }
+#orb { width: 34px; height: 34px; border-radius: 10px; flex: none; background: var(--main); color: var(--on); display: flex; align-items: center; justify-content: center; gap: 2.5px; }
+#orb i { width: 2.5px; border-radius: 2px; background: currentColor; height: calc(5px + var(--part) * (5px + var(--level, 0) * 13px)); transition: height .09s; }
+#right h2 { font-size: 14px; font-weight: 600; line-height: 1.25; }
+#sub { font-size: 12px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--soft); flex: none; }
+.icon:hover { color: var(--ink); background: var(--fill); }
+.icon svg { width: 18px; height: 18px; }
+#said { margin: 0 -10px; padding: 0 10px; }
+.day { text-align: center; font-size: 12px; color: var(--faint); margin: 14px 0 6px; }
+.more { display: block; margin: 8px auto; font-size: 12px; }
+.one { margin: 10px 0 14px; }
+.one .text { font-size: 14.5px; line-height: 1.5; }
+.one .bubble { background: var(--fill); border-radius: 13px 13px 13px 4px; padding: 9px 13px; width: fit-content; max-width: 100%; }
+.one.edits .bubble { width: 100%; background: var(--box); box-shadow: 0 0 0 1px var(--main), 0 0 0 4px var(--ring); }
+.answer { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+
+#status { min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--soft); padding: 6px 4px; text-align: center; }
+#status .pill { height: 26px; font-size: 12.5px; }
+.bar { width: 90px; height: 3px; border-radius: 2px; background: var(--press); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--main); border-radius: 2px; transition: width .2s; }
+
+/* The box to speak and type in */
+#box { flex: none; background: var(--box); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); padding: 12px 10px 9px 15px; }
+#box:focus-within { box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+#box.hears { box-shadow: 0 0 0 1px var(--main), 0 0 0 4px var(--ring); }
+textarea { display: block; width: 100%; height: 44px; max-height: 170px; resize: none; border: 0; background: none; font: inherit; font-size: 14.5px; color: inherit; line-height: 22px; }
+textarea::placeholder { color: var(--faint); }
+#live { min-height: 44px; max-height: 170px; overflow: auto; font-size: 14.5px; line-height: 22px; }
+#live.wait { color: var(--faint); }
+.row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+#tongue { margin-left: -7px; border-color: transparent; padding: 0 8px; max-width: 230px; }
+#tongue span { overflow: hidden; text-overflow: ellipsis; }
+#tongue svg:last-child { width: 11px; height: 11px; }
+.round { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--ink); flex: none; }
+.round:hover { background: var(--press); }
+.round.main { background: var(--main); color: var(--on); }
+.round.main:hover { opacity: .85; }
+.round:disabled { opacity: .45; }
+#mic.hears { box-shadow: 0 0 0 calc(2px + var(--level, 0) * 9px) var(--ring); transition: box-shadow .09s; }
+
+/* Lists that open */
+.pop { position: absolute; z-index: 5; background: var(--box); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 10px 36px #0003; padding: 6px; }
+#tongues { left: 18px; bottom: 70px; width: min(330px, calc(100% - 36px)); height: min(400px, calc(100% - 100px)); display: flex; flex-direction: column; }
+#find { width: 100%; height: 32px; border: 0; border-radius: 8px; background: var(--fill); color: inherit; font: inherit; padding: 0 10px; margin-bottom: 5px; flex: none; }
+.tongue { display: flex; align-items: center; border-radius: 8px; }
+.tongue:hover { background: var(--fill); }
+.tongue > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 9px; text-align: left; border-radius: 8px; }
+.tongue .own { color: var(--soft); font-size: 12.5px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tongue .state { color: var(--faint); font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.tongue .state svg { width: 14px; height: 14px; }
+.tongue.now .state { color: var(--main); }
+.tongue .icon { width: 26px; height: 26px; margin-right: 4px; opacity: 0; }
+.tongue .icon svg { width: 14px; height: 14px; }
+.tongue:hover .icon, .tongue .icon:focus-visible { opacity: 1; }
+.choice .main { margin-left: auto; }
+#choices { right: 18px; top: 54px; width: 340px; max-width: calc(100% - 36px); max-height: calc(100% - 70px); overflow: auto; padding: 8px 14px; }
+.choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.choice + .choice { border-top: 1px solid var(--line); }
+.choice small { display: block; font-size: 12px; line-height: 1.35; color: var(--soft); }
+.choice > :first-child { min-width: 0; padding: 6px 0; }
+.choice > :last-child { flex: none; }
+.key { height: 27px; padding: 0 9px; border-radius: 7px; background: var(--fill); font-size: 13px; white-space: nowrap; }
+.key:hover { background: var(--press); }
+.key.records { box-shadow: 0 0 0 1px var(--main), 0 0 0 4px var(--ring); }
+.tick { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--faint); flex: none; display: grid; place-items: center; }
+.tick svg { width: 11px; height: 11px; stroke-width: 2; }
+.now .tick { background: var(--main); border-color: transparent; color: var(--on); }
+#tongues .choice { padding: 0 9px 5px; flex: none; }
+select { font: inherit; font-size: 13px; color: inherit; background: var(--fill); border: 0; border-radius: 7px; height: 27px; padding: 0 6px; max-width: 165px; }
+.switch { width: 36px; height: 21px; border-radius: 11px; background: var(--press); position: relative; transition: background .15s; flex: none; }
+.switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 17px; height: 17px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px #0003; transition: transform .15s; }
+.switch[aria-checked=true] { background: var(--main); }
+.switch[aria-checked=true]::after { transform: translateX(15px); }
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 9; display: flex; gap: 14px; align-items: center; background: var(--main); color: var(--on); border-radius: 10px; padding: 8px 14px; font-size: 13px; box-shadow: 0 6px 24px #0003; }
+#toast button { font-weight: 600; text-decoration: underline; }
+
+/* The small panel: one list at a time, and the box below it */
+#tabs { display: none; background: var(--fill); border-radius: 10px; padding: 2px; }
+#tabs button { height: 26px; padding: 0 13px; border-radius: 8px; color: var(--soft); font-size: 13px; }
+#tabs button:hover { color: var(--ink); }
+#tabs [aria-selected=true] { background: var(--tab); color: var(--ink); box-shadow: 0 1px 2px #0002; }
+.small main { grid-template-columns: minmax(0, 1fr); }
+.small #left, .small #orb, .small #title { display: none; }
+.small #tabs { display: flex; }
+.small #space { flex: 1; }
+.small #right { padding: 10px 12px 12px; }
+.small #right header { padding: 0 0 8px; gap: 4px; }
+.small #right #kept { margin: 0 -4px; padding: 0 0 8px; }
+.small #status { min-height: 28px; padding: 5px 2px; }
+.small #choices { left: 12px; right: 12px; top: 48px; width: auto; max-width: none; max-height: calc(100% - 60px); }
+.small #tongues { left: 12px; width: calc(100% - 24px); bottom: 62px; }
+.small #toast { bottom: 118px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<body>
+<main>
+  <section id="left" aria-label="Saved for later">
+    <header class="drag"><h1 class="grow">Saved for later</h1><button class="pill" id="new"></button></header>
+    <div class="list" id="kept"></div>
+  </section>
+  <section id="right" aria-label="What you said">
+    <header class="drag">
+      <div id="orb" aria-hidden="true"><i style="--part:.55"></i><i style="--part:1"></i><i style="--part:.75"></i><i style="--part:.4"></i></div>
+      <div class="grow" id="title"><h2>Just Speak</h2><div id="sub"></div></div>
+      <div id="tabs" role="tablist"><button role="tab" data-tab="said">History</button><button role="tab" data-tab="kept">Saved</button></div>
+      <span id="space"></span>
+      <button class="icon" id="resize"></button>
+      <button class="icon" id="gear" title="Settings" aria-label="Settings"></button>
+    </header>
+    <div class="list" id="said"></div>
+    <div id="status" role="status"></div>
+    <div id="box">
+      <textarea id="type" placeholder="Speak, or type here" aria-label="Type here"></textarea>
+      <div id="live" class="text" hidden></div>
+      <div class="row">
+        <button class="pill" id="tongue" title="Language" aria-haspopup="true"></button>
+        <span class="grow"></span>
+        <button class="round" id="drop" title="Throw away (Esc)" aria-label="Throw away" hidden></button>
+        <button class="round" id="send" title="Add (Return)" aria-label="Add" hidden></button>
+        <button class="round main" id="mic"></button>
+      </div>
+    </div>
+    <div class="pop" id="tongues" hidden><div id="auto"></div><input id="find" placeholder="Find a language" aria-label="Find a language"><div class="list" id="names"></div></div>
+    <div class="pop" id="choices" hidden></div>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const tell = what => (window.ipc || webkit.messageHandlers.justSpeak).postMessage(JSON.stringify(what));
+const PATHS = {
+  plus: "M8 3v10M3 8h10", copy: "M5.5 5.5V3.7c0-.7.5-1.2 1.2-1.2h5.6c.7 0 1.2.5 1.2 1.2v5.6c0 .7-.5 1.2-1.2 1.2h-1.8M3.7 5.5h5.6c.7 0 1.2.5 1.2 1.2v5.6c0 .7-.5 1.2-1.2 1.2H3.7c-.7 0-1.2-.5-1.2-1.2V6.7c0-.7.5-1.2 1.2-1.2z",
+  edit: "M10.8 2.8l2.4 2.4L6 12.4l-3.2.8.8-3.2zM9.2 4.4l2.4 2.4", keep: "M4.2 2.5h7.6v11L8 10.6l-3.8 2.9z",
+  gone: "M2.8 4.3h10.4M6 4.3V2.8h4v1.5M4.2 4.3l.6 9h6.4l.6-9M6.7 6.8v4M9.3 6.8v4", done: "M3 8.5l3.2 3.2L13 4.8", no: "M4 4l8 8M12 4l-8 8",
+  mic: "M8 1.8a2.2 2.2 0 012.2 2.2v3.6a2.2 2.2 0 01-4.4 0V4A2.2 2.2 0 018 1.8zM3.6 7.6a4.4 4.4 0 008.8 0M8 12v2.2", up: "M8 13V3.4M3.8 7.4L8 3.2l4.2 4.2",
+  world: "M8 1.8a6.2 6.2 0 100 12.4A6.2 6.2 0 008 1.8zM1.8 8h12.4M8 1.8c3.4 3.4 3.4 9 0 12.4M8 1.8c-3.4 3.4-3.4 9 0 12.4", open: "M3.5 6L8 10.5 12.5 6", down: "M8 2.5v8M4.6 7.4L8 10.8l3.4-3.4M3 13.5h10",
+  large: "M9.5 2.8h3.7v3.7M13 3L9 7M6.5 13.2H2.8V9.5M3 13l4-4", small: "M13.2 6.8H9.2V2.8M9.4 6.6l3.8-3.8M2.8 9.2h4v4M6.6 9.4l-3.8 3.8",
+  gear: "M2 4.7h6.3M11.7 4.7H14M2 11.3h2.3M7.7 11.3H14M10 6.4a1.7 1.7 0 100-3.4 1.7 1.7 0 000 3.4zM6 13a1.7 1.7 0 100-3.4A1.7 1.7 0 006 13z",
+};
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 16 16"); svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", PATHS[name]); svg.append(path);
+  return svg;
+}
+function make(tag, look, ...inside) {
+  const one = document.createElement(tag);
+  if (look) one.className = look;
+  one.append(...inside);
+  return one;
+}
+function button(look, title, inside, act) {
+  const one = make("button", look, ...[inside].flat());
+  if (title) { one.title = title; one.setAttribute("aria-label", title); }
+  one.onclick = act;
+  return one;
+}
+
+let languages = [], said = [], kept = [], choices = {}, live = { here: [], coming: {}, uses: [] }, shown = 60, find = "";
+const lists = { said: () => said, kept: () => kept };
+const name = codes => codes.split("+").map(code => (languages.find(one => one.code === code) || { name: code }).name).join(", ");
+
+const type = $("type");
+
+/* Notes */
+const clock = time => new Date(time).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+function day(time) {
+  const that = new Date(time), now = new Date();
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(that.getFullYear(), that.getMonth(), that.getDate())) / 864e5);
+  if (days < 1) return "Today";
+  if (days < 2) return "Yesterday";
+  return that.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", ...(that.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) });
+}
+const read = place => place.innerText.replace(/\n$/, "");
+function copy(text, at) {
+  tell({ do: "copy", text });
+  at.replaceChildren(icon("done"));
+  setTimeout(() => at.replaceChildren(icon("copy")), 1200);
+}
+let undo;
+function drop(list, note) {
+  const notes = lists[list](), place = notes.indexOf(note);
+  if (place < 0) return;
+  notes.splice(place, 1);
+  tell({ do: "delete", list, id: note.id });
+  draw(list);
+  if (!note.text.trim()) return;
+  clearTimeout(undo);
+  const toast = $("toast"), hide = () => { toast.hidden = true; };
+  toast.replaceChildren("Deleted", button("", "", "Undo", () => {
+    notes.splice(place, 0, note);
+    tell({ do: "restore", list, place, note });
+    draw(list); hide();
+  }));
+  toast.hidden = false;
+  undo = setTimeout(hide, 6000);
+}
+/* A saved note can be written in at any time and keeps itself. */
+const late = new Map();
+function keepNow(note) {
+  if (!late.has(note)) return;
+  clearTimeout(late.get(note)); late.delete(note);
+  tell({ do: "edit", list: "kept", id: note.id, text: note.text });
+}
+addEventListener("pagehide", () => [...late.keys()].forEach(keepNow));
+addEventListener("blur", () => [...late.keys()].forEach(keepNow));
+function keptNote(note) {
+  const text = make("div", "text", note.text);
+  text.contentEditable = "plaintext-only"; text.dir = "auto"; text.spellcheck = false;
+  text.dataset.hint = "Write a note"; text.setAttribute("role", "textbox"); text.setAttribute("aria-label", "Note"); text.setAttribute("aria-multiline", "true");
+  text.oninput = () => {
+    note.text = read(text);
+    if (!note.text) text.replaceChildren();
+    clearTimeout(late.get(note));
+    late.set(note, setTimeout(() => keepNow(note), 400));
+  };
+  text.onblur = () => keepNow(note);
+  const tools = make("div", "tools",
+    button("", "Copy", icon("copy"), event => copy(note.text, event.currentTarget)),
+    button("", "Delete", icon("gone"), () => { keepNow(note); drop("kept", note); }),
+    make("time", "", `${day(note.time)}, ${clock(note.time)}`));
+  return make("div", "note", text, tools);
+}
+function saidNote(note) {
+  const text = make("div", "text", note.text), bubble = make("div", "bubble", text), one = make("div", "one", bubble);
+  text.dir = "auto";
+  const tools = make("div", "tools",
+    button("", "Copy", icon("copy"), event => copy(note.text, event.currentTarget)),
+    button("", "Edit", icon("edit"), edit),
+    button("", "Save for later", icon("keep"), event => {
+      tell({ do: "add", list: "kept", text: note.text });
+      const at = event.currentTarget;
+      at.replaceChildren(icon("done")); setTimeout(() => at.replaceChildren(icon("keep")), 1200);
+    }),
+    button("", "Delete", icon("gone"), () => drop("said", note)),
+    make("time", "", clock(note.time) + (note.language ? ` · ${name(note.language)}` : "")));
+  one.append(tools);
+  function edit() {
+    if (one.classList.contains("edits")) return;
+    one.classList.add("edits"); tools.hidden = true;
+    text.contentEditable = "plaintext-only"; text.spellcheck = false;
+    const close = keep => {
+      const new_ = read(text).trim();
+      if (keep && new_ && new_ !== note.text) { note.text = new_; tell({ do: "edit", list: "said", id: note.id, text: new_ }); }
+      one.replaceWith(saidNote(note));
+    };
+    bubble.append(make("div", "answer", button("pill", "", "Cancel", () => close(false)), button("pill main", "", "Save", () => close(true))));
+    text.onkeydown = event => {
+      if (event.key === "Escape") { event.stopPropagation(); close(false); }
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); close(true); }
+    };
+    text.focus(); getSelection().selectAllChildren(text); getSelection().collapseToEnd();
+    one.scrollIntoView({ block: "nearest" });
+  }
+  text.ondblclick = edit;
+  return one;
+}
+function empty(title, ...more) { return make("div", "empty", make("b", "", title), make("div", "", ...more)); }
+function draw(list) {
+  if (list === "kept") {
+    $("kept").replaceChildren(...(kept.length ? kept.map(keptNote) : [empty("Nothing saved yet", "Save something you said, or write a note.")]));
+    return;
+  }
+  const all = [];
+  if (said.length > shown) all.push(button("pill more", "", "Show earlier", () => {
+    const box = $("said"), below = box.scrollHeight - box.scrollTop;
+    shown += 200; draw("said"); box.scrollTop = box.scrollHeight - below;
+  }));
+  let last;
+  for (const note of said.slice(-shown)) {
+    const that = day(note.time);
+    if (that !== last) all.push(make("div", "day", last = that));
+    all.push(saidNote(note));
+  }
+  $("said").replaceChildren(...(said.length ? all : [welcome()]));
+}
+/* Until something was said: how it works, and where Just Speak is. */
+function welcome() {
+  const how = !choices.on ? [] : [make("p", "", choices.free ? `In any other app: press ${choices.keys}, speak, and press again.` : `In any other app: hold ${choices.keys} and speak.`)];
+  const where = choices.system === "mac" ? "Just Speak lives in the menu bar at the top. Click its icon at any time." : "Just Speak lives near the clock. If you do not see its icon, click the small arrow ^ there and drag Just Speak out.";
+  return empty("Press the microphone and speak", ...how, make("p", "", where));
+}
+
+/* Small panel or large window */
+let small = false, tab = "said";
+function layout() {
+  document.body.classList.toggle("small", small);
+  // The panel has room for one list: then both are in the same place.
+  if (small) $("status").before($("kept")); else $("left").append($("kept"));
+  $("said").hidden = small && tab !== "said"; $("kept").hidden = small && tab !== "kept";
+  for (const one of $("tabs").children) one.setAttribute("aria-selected", one.dataset.tab === tab);
+  const title = small ? "Open the large window" : "Back to the small panel";
+  $("resize").replaceChildren(icon(small ? "large" : "small"));
+  $("resize").title = title; $("resize").setAttribute("aria-label", title);
+  type.placeholder = noting() ? "Write a note" : "Speak, or type here";
+  if (!$("said").hidden) bottom();
+}
+const noting = () => small && tab === "kept";
+function show(which) { tab = which; layout(); }
+const bottom = () => { $("said").scrollTop = $("said").scrollHeight; };
+
+/* The box */
+function size() {
+  type.style.height = "44px"; type.style.height = Math.min(type.scrollHeight, 170) + "px";
+  $("send").hidden = live.hears || live.ends || !type.value.trim();
+}
+type.oninput = size;
+type.onkeydown = event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); add(); }
+};
+function add() {
+  const text = type.value.trim();
+  if (text) tell({ do: "add", list: noting() ? "kept" : "said", text });
+  type.value = ""; size();
+}
+$("send").onclick = add;
+$("mic").onclick = () => tell({ do: live.hears ? "end" : "speak" });
+$("drop").onclick = () => tell({ do: "cancel" });
+for (const one of $("tabs").children) one.onclick = () => { show(one.dataset.tab); type.focus(); };
+$("resize").onclick = () => tell({ do: "resize" });
+$("new").onclick = () => tell({ do: "add", list: "kept", text: "" });
+
+/* Languages and choices */
+function drawNames() {
+  const words = find.trim().toLowerCase();
+  const fits = one => !words || `${one.name} ${one.own}`.toLowerCase().includes(words);
+  const uses = one => live.uses.includes(one.code);
+  // Those that are here stay on top, and do not jump when they are ticked.
+  const all = languages.filter(fits).sort((a, b) => live.here.includes(b.code) - live.here.includes(a.code));
+  $("auto").replaceChildren(detect());
+  $("names").replaceChildren(...all.map(one => {
+    const now = uses(one), has = live.here.includes(one.code), comes = live.coming[one.code];
+    const state = make("span", "state", ...(comes !== undefined ? [`${comes}%`] : !has ? [`${one.size} MB`, icon("down")] : now && !choices.auto ? [icon("done")] : []));
+    const tick = choices.auto ? [make("span", "tick", ...(now ? [icon("done")] : []))] : [];
+    const pick = button("", "", [...tick, make("span", "", one.name), make("span", "own", one.own === one.name ? "" : one.own), state], () => {
+      tell({ do: "language", code: one.code });
+      if (!choices.auto) open();
+    });
+    if (choices.auto) { pick.setAttribute("role", "checkbox"); pick.setAttribute("aria-checked", now); }
+    const row = make("div", now ? "tongue now" : "tongue", pick);
+    if (has && !live.uses.some(code => file(code) === one.file)) row.append(button("icon", "Remove from this computer", icon("gone"), () => tell({ do: "remove", code: one.code })));
+    return row;
+  }));
+}
+const file = code => (languages.find(one => one.code === code) || {}).file;
+function pick(title, all, now, act) {
+  const list = make("select");
+  list.setAttribute("aria-label", title);
+  for (const [id, text] of all) list.append(new Option(text, id, false, id === now));
+  list.onchange = () => act(list.value);
+  return make("div", "choice", make("div", "", title), list);
+}
+function turn(title, on, act, more) {
+  const one = button("switch", title, [], act);
+  one.setAttribute("role", "switch"); one.setAttribute("aria-checked", on);
+  return make("div", "choice", make("div", "", title, ...(more ? [make("small", "", more)] : [])), one);
+}
+const detect = () => turn("Detect the language", choices.auto, () => tell({ do: "auto" }),
+  choices.auto ? choices.ticked.length > 1 ? `Speak any of these: ${name(choices.ticked.join("+"))}` : "Tick your languages in the language list" : "Speak more than one language");
+
+/* The user's own keys: all that were held together, once they are let go */
+let records = null;
+const HELD = { Control: "control", Alt: "option", Shift: "shift", Meta: "command" };
+function record(on) {
+  if (!!records === on) return;
+  records = on ? { held: new Set(), sides: new Map(), key: "" } : null;
+  tell({ do: "record", on }); drawChoices();
+}
+function keyOf(code) {
+  const one = /^(?:Key([A-Z])|Digit([0-9])|(F[0-9]+)|(Space))$/.exec(code);
+  return one ? (one[1] || one[2] || one[3] || one[4]).toLowerCase() : "";
+}
+function named() {
+  const some = Object.values(HELD).filter(one => records.sides.has(one));
+  // One key alone is that key, and not the same one on the other side.
+  if (some.length === 1 && !records.key) return `${records.sides.get(some[0])}-${some[0]}`;
+  return [...some, ...(records.key ? [records.key] : [])].join("+");
+}
+function recorded(event) {
+  if (!records) return;
+  event.preventDefault(); event.stopPropagation();
+  if (event.code === "Escape") return record(false);
+  const [, kind, side] = /^(Control|Alt|Shift|Meta)(Left|Right)$/.exec(event.code) || [];
+  if (event.type === "keydown") {
+    if (event.repeat) return;
+    if (kind) records.sides.set(HELD[kind], side.toLowerCase());
+    else if (keyOf(event.code)) records.key = keyOf(event.code);
+    else return;
+    records.held.add(event.code);
+    return;
+  }
+  records.held.delete(event.code);
+  // macOS does not say when a letter is let go while Command is held.
+  const holds = event.ctrlKey || event.altKey || event.shiftKey || event.metaKey;
+  if (kind ? holds : records.held.size) return;
+  const name = named();
+  if (!name) return record(false);
+  records = null;
+  tell({ do: "shortcut", name });
+}
+for (const kind of ["keydown", "keyup"]) addEventListener(kind, recorded, true);
+addEventListener("blur", () => record(false));
+
+function keyChoice() {
+  if (records) {
+    const one = button("key records", "", "Press your keys…", () => record(false));
+    return make("div", "choice", make("div", "", "Shortcut", make("small", "", "Hold them together and let go. Esc to cancel.")), one);
+  }
+  const known = choices.shortcuts, own = known.some(one => one[0] === choices.shortcut) ? [] : [[choices.shortcut, choices.keys]];
+  return pick("Shortcut", [...known, ...own, ["", "Your own…"]], choices.shortcut, name => name ? tell({ do: "shortcut", name }) : record(true));
+}
+function drawChoices() {
+  const mics = [["", "Automatic"], ...choices.microphones.map(([text, id]) => [id, text])];
+  const how = choices.free ? `Press ${choices.keys} in any app, and speak` : `Hold ${choices.keys} to speak in any app`;
+  $("sub").textContent = $("sub").title = choices.on ? how : "Speaking in other apps is off";
+  $("choices").replaceChildren(
+    turn("Speak in other apps", choices.on, () => tell({ do: "on" })),
+    keyChoice(),
+    turn("Press once to start and stop", choices.free, () => tell({ do: "free" }), choices.free ? "No need to hold the keys" : "Off: hold the keys while you speak"),
+    detect(),
+    pick("Microphone", mics, choices.microphone, name => tell({ do: "microphone", name })),
+    pick("Appearance", [["computer", "Like the computer"], ["light", "Light"], ["dark", "Dark"]], choices.look, name => tell({ do: "look", name })),
+    pick("Unload model when idle", [["0", "Never (keep warm)"], ["2", "After 2 minutes"], ["5", "After 5 minutes"], ["10", "After 10 minutes"], ["30", "After 30 minutes"]], String(choices.idle ?? 5), v => tell({ do: "idle", minutes: Number(v) })),
+    turn("Start with the computer", choices.starts, () => tell({ do: "start" })),
+    turn("Tell me about new versions", choices.updates, () => tell({ do: "updates" }), "Asks for updates once a day"),
+    make("div", "choice", make("div", "", `Just Speak ${choices.version}`, ...(choices.newer ? [make("small", "", `${choices.newer} is here`)] : [])),
+      ...(choices.newer ? [button("pill main", "", "Get it", () => tell({ do: "update" }))] : []),
+      button("pill", "", "Quit Just Speak", () => tell({ do: "quit" }))));
+  const tongue = choices.auto ? "Auto · " + name(choices.ticked.join("+")) : name(choices.language);
+  $("tongue").replaceChildren(icon("world"), make("span", "", tongue), icon("open"));
+  $("tongue").title = tongue;
+}
+function open(which) {
+  if (which !== "choices" || !$("choices").hidden) record(false);
+  for (const id of ["tongues", "choices"]) $(id).hidden = id !== which || !$(id).hidden;
+  if (which === "tongues" && !$("tongues").hidden) { find = $("find").value = ""; drawNames(); $("names").scrollTop = 0; $("find").focus(); }
+}
+$("tongue").onclick = () => open("tongues");
+$("gear").onclick = () => open("choices");
+$("find").oninput = () => { find = $("find").value; drawNames(); };
+$("find").onkeydown = event => { if (event.key === "Enter") $("names").querySelector("button")?.click(); };
+addEventListener("mousedown", event => {
+  if (!event.target.closest(".pop, #tongue, #gear")) open();
+  if (event.button === 0 && document.body.classList.contains("mac") && !small && event.target.closest(".drag") && !event.target.closest("button")) tell({ do: "drag" });
+});
+addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  const opened = !$("tongues").hidden || !$("choices").hidden;
+  if (opened) open();
+  else if (live.hears) tell({ do: "cancel" });
+  else if (small) tell({ do: "close" });
+});
+// One can type at once.
+addEventListener("focus", () => { if (small && document.activeElement === document.body) type.focus(); });
+addEventListener("contextmenu", event => { if (!event.target.closest("[contenteditable], textarea, input, .text")) event.preventDefault(); });
+for (const kind of ["dragover", "drop"]) addEventListener(kind, event => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); });
+
+/* What happens now */
+function bar(percent) {
+  const inside = make("i"); inside.style.width = percent + "%";
+  return make("div", "bar", inside);
+}
+function drawStatus() {
+  const uses = live.uses || [], code = uses.find(one => live.coming[one] !== undefined) || uses.find(one => !live.here.includes(one));
+  const comes = live.coming[code], all = [], what = code === "auto" ? "what detects the language" : code && name(code);
+  if (live.waits) {
+    const percent = live.coming[live.waits], its = name(live.waits);
+    if (percent !== undefined) all.push(`Getting ${its}, then writing what you said · ${percent}%`, bar(percent));
+    else all.push(live.failed || `That sounds like ${its}.`,
+      button("pill main", "", live.here.includes(live.waits) ? `Add ${its}` : `Get ${its} · ${languages.find(one => one.code === live.waits).size} MB`, () => tell({ do: "get", code: live.waits })),
+      button("pill", "", "No", () => tell({ do: "forget" })));
+  } else if (comes !== undefined) all.push(`Getting ${what} · ${comes}%`, bar(comes));
+  else if (live.failed && code) all.push(live.failed, button("pill", "", "Try again", () => tell({ do: "get", code })));
+  else if (live.note) all.push(live.note);
+  else if (choices.missing) all.push(choices.missing, button("pill", "", "Allow…", () => tell({ do: "allow" })));
+  else if (choices.newer && choices.newer !== choices.later) all.push(`Just Speak ${choices.newer} is here.`,
+    button("pill main", "", "Get it", () => tell({ do: "update" })), button("pill", "", "Later", () => tell({ do: "later" })));
+  $("status").replaceChildren(...all);
+}
+function drawLive(old) {
+  const talks = live.hears || live.ends;
+  document.body.style.setProperty("--level", live.level || 0);
+  $("box").classList.toggle("hears", live.hears);
+  type.hidden = talks; $("live").hidden = !talks; $("drop").hidden = !talks;
+  if (live.hears && !(old && old.hears) && noting()) show("said");
+  if (talks) {
+    $("live").textContent = live.words || (live.ends ? "Writing…" : "Listening…");
+    $("live").classList.toggle("wait", !live.words);
+    $("live").dir = "auto"; $("live").scrollTop = $("live").scrollHeight;
+  }
+  if (!old || old.hears !== live.hears || old.ends !== live.ends) {
+    const mic = $("mic"), title = live.hears ? "Done" : "Speak";
+    mic.replaceChildren(icon(live.hears ? "done" : "mic"));
+    mic.title = title; mic.setAttribute("aria-label", title);
+    mic.classList.toggle("hears", live.hears); mic.disabled = live.ends;
+    size();
+  }
+}
+window.justSpeak = news => {
+  if (news.all) {
+    ({ languages, said, kept, choices } = news.all);
+    document.body.classList.add(choices.system);
+    draw("kept"); draw("said"); bottom(); drawChoices(); drawStatus();
+  }
+  if (news.small !== undefined) { small = news.small; open(); layout(); }
+  if (news.open) { open(); open(news.open); }
+  if (news.choices) { choices = news.choices; drawChoices(); drawStatus(); if (!said.length) draw("said"); if (!$("tongues").hidden) drawNames(); }
+  if (news.newer) { choices.newer = news.newer; drawChoices(); drawStatus(); }
+  if (news.live) {
+    const old = live; live = news.live;
+    drawLive(old.words === undefined ? null : old); drawStatus();
+    const names = one => JSON.stringify([one.here, one.coming, one.uses]);
+    if (!$("tongues").hidden && names(old) !== names(live)) drawNames();
+  }
+  if (news.said) { said.push(news.said); draw("said"); bottom(); }
+  if (news.kept) {
+    kept.unshift(news.kept); draw("kept"); $("kept").scrollTop = 0;
+    if (!news.kept.text) $("kept").querySelector(".text").focus();
+  }
+};
+$("new").append(icon("plus"), "New note");
+$("gear").append(icon("gear")); $("drop").append(icon("no")); $("send").append(icon("up"));
+tell({ do: "ready" });
+</script>
+</body>
+</html>

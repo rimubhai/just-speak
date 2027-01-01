@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>dev.rimubhai.just-speak</string>
+  <key>CFBundleName</key><string>Just Speak</string>
+  <key>CFBundleDisplayName</key><string>Just Speak</string>
+  <key>CFBundleExecutable</key><string>just-speak</string>
+  <key>CFBundleIconFile</key><string>JustSpeak</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>@VERSION@</string>
+  <key>CFBundleVersion</key><string>@VERSION@</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>Just Speak hears you only when you activate your shortcut or microphone button, and transcribes locally. Your voice never leaves this Mac.</string>
+  <key>NSAccessibilityUsageDescription</key><string>Just Speak needs Accessibility access to detect global shortcuts and type your transcribed text into the active app.</string>
+  <key>NSHumanReadableCopyright</key><string>MIT License</string>
+</dict>
+</plist>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222226"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle container -->
+  <rect x="92" y="92" width="840" height="840" rx="196" fill="url(#bg)"/>
+  <rect x="94" y="94" width="836" height="836" rx="194" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <!-- Minimal 5-bar symmetrical voice waveform -->
+  <g fill="#FFFFFF">
+    <rect x="268" y="432" width="60" height="160" rx="30"/>
+    <rect x="375" y="342" width="60" height="340" rx="30"/>
+    <rect x="482" y="252" width="60" height="520" rx="30"/>
+    <rect x="589" y="342" width="60" height="340" rx="30"/>
+    <rect x="696" y="432" width="60" height="160" rx="30"/>
+  </g>
+</svg>
