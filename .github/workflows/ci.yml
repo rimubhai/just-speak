@@ -2,45 +2,53 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
+  workflow_dispatch:
 
 jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
-      - uses: Swatinem/rust-cache@v2
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
       - name: Check
         run: cargo check --all-targets
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
       - name: Offline unit tests
-        run: cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::
-      - name: Release build & app bundle
+        run: "cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::"
+      - name: Build macOS app bundle
         run: sh scripts/bundle_macos.sh
+      - name: Archive macOS app bundle
+        run: ditto -c -k --keepParent "target/installer/Just Speak.app" "target/installer/Just-Speak-macOS.zip"
       - name: Upload macOS app bundle
         uses: actions/upload-artifact@v4
         with:
           name: just-speak-macos
-          path: target/installer/Just Speak.app
+          path: target/installer/Just-Speak-macOS.zip
 
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-      - uses: Swatinem/rust-cache@v2
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
       - name: Check
         run: cargo check --all-targets
       - name: Offline unit tests
-        run: cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::
-      - name: Release build
+        run: "cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::"
+      - name: Build release binary
         run: cargo build --release
       - name: Upload Windows binary
         uses: actions/upload-artifact@v4
@@ -51,18 +59,19 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
       - name: Install audio dependencies
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-      - uses: Swatinem/rust-cache@v2
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
       - name: Check
         run: cargo check --all-targets
       - name: Offline unit tests
-        run: cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::
-      - name: Release build
+        run: "cargo test -- --skip it_hears_while_one_speaks_and_after --skip mixed::tests::"
+      - name: Build release binary
         run: cargo build --release
       - name: Upload Linux binary
         uses: actions/upload-artifact@v4
